@@ -4,11 +4,16 @@ Casino social de entretenimiento con monedas ficticias, sin depósitos, retiros 
 
 ## Plataformas
 - Android (APK mediante GitHub Actions)
-- macOS Monterey 12 o posterior (DMG mediante GitHub Actions)
-- Aplicación web instalable (PWA)
+- macOS Monterey 12 o posterior (DMG mediante GitHub Actions, Intel x64)
+- Interfaz web responsive
 
-## Estado inicial
-Primera base funcional: lobby, saldo local persistente, tragamonedas, ruleta europea, blackjack y dados. El modo sin conexión funciona con almacenamiento local. El modo online (cuentas, sincronización, salas y ranking compartido) requiere configurar un proyecto Firebase propio y sus variables de entorno; no se simula una conexión real.
+## Funciones de esta primera versión
+- Lobby responsive y navegación
+- Tragamonedas, ruleta europea, blackjack y dados
+- Saldo virtual local persistente
+- Bono diario local
+- Historial de partidas
+- Modo offline en el dispositivo
 
 ## Desarrollo
 ```bash
@@ -16,12 +21,16 @@ npm install
 npm run dev
 ```
 
-## Compilaciones
+## Compilación local
 ```bash
 npm run build
-npm run android:sync
-npm run mac:dist
+npx cap add android
+npx cap sync android
 ```
+Para macOS: `npm run mac:dist`.
 
-## Seguridad y economía
-Las monedas son ficticias y no tienen valor monetario. No se admiten pagos, depósitos, retiros ni conversión a dinero real.
+## Online
+El modo online real (cuentas, sincronización multidispositivo, amigos, salas y ranking compartido) aún requiere conectar un backend y configurar sus credenciales. El botón online no simula una conexión. Se recomienda Firebase Auth + Firestore; nunca guardar secretos en el repositorio.
+
+## Juego responsable
+Todas las monedas y resultados son ficticios, no tienen valor monetario y no se pueden comprar, vender, retirar ni canjear.
