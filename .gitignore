@@ -1,0 +1,10 @@
+node_modules/
+dist/
+android/
+release/
+.DS_Store
+*.dmg
+*.apk
+.env
+.env.*
+!.env.example
