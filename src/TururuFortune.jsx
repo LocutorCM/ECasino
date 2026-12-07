@@ -19,7 +19,8 @@ const paylines=[
  [0,1,0,1,0],[2,1,2,1,2],[1,1,0,1,1],[1,1,2,1,1],[0,2,0,2,0],
  [2,0,2,0,2],[0,2,2,2,0],[2,0,0,0,2],[0,1,2,2,1],[2,1,0,0,1]
 ];
-const multipliers=[20,25,15,50,10,30,100,5];
+const multipliers=[20,25,15,50,10];
+const grandMultipliers=[500,1000,750,2000,250];
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const draw=()=>{let n=Math.random()*symbols.reduce((a,s)=>a+s.weight,0);for(const s of symbols){n-=s.weight;if(n<0)return s}return symbols[0]};
 const makeGrid=()=>Array.from({length:5},()=>Array.from({length:3},draw));
@@ -67,7 +68,8 @@ export default function TururuFortune({variant,balance,busy,onStart,onFinish}){
   const scatterCount=final.flat().filter(s=>s.id==='scatter').length;
   const awarded=scatterCount>=5?20:scatterCount===4?12:scatterCount===3?8:0;
   if(awarded){setFreeSpins(v=>v+awarded);total+=Math.floor(bet*scale*(scatterCount===3?2:scatterCount===4?5:12))}
-  const x=multipliers[Math.floor(Math.random()*multipliers.length)];
+  const railMultipliers=isGrand?grandMultipliers:multipliers;
+  const x=railMultipliers[Math.floor(Math.random()*railMultipliers.length)];
   const hasWin=total>0;total=hasWin?Math.floor(total*x/25):0;setMultiplier(x);
   const extra=Math.random()<.14?1:0;if(extra)setNudges(v=>v+1);
   setResult({payout:total,scatterCount,awarded,cascades:rounds,free,multiplier:x});
@@ -78,15 +80,20 @@ export default function TururuFortune({variant,balance,busy,onStart,onFinish}){
  function nudge(){
   if(spinning||!nudges)return;
   const col=selectedReel;
-  setGrid(old=>old.map((reel,i)=>i===col?[reel[2],reel[0],reel[1]]:reel));
-  setNudges(v=>v-1);setResult({payout:0,scatterCount:0,awarded:0,cascades:0,free:false,nudged:true});
+  const shifted=grid.map((reel,i)=>i===col?[reel[2],reel[0],reel[1]]:reel);
+  setGrid(shifted);setNudges(v=>v-1);
+  const scored=evaluate(shifted,bet,scale);
+  const bonus=scored.total?Math.floor(scored.total*multiplier/25):0;
+  setLastWins(scored.wins);
+  setResult({payout:bonus,scatterCount:0,awarded:0,cascades:0,free:false,nudged:true});
+  if(bonus>0)onFinish(name,bonus,'Premio adicional de Ex Nudge en rodillo '+(col+1)+'.',0);
  }
  const setAutoMode=()=>{if(auto){setAuto(false);autoRef.current=false;stop.current=true}else{setAuto(true);autoRef.current=true;spin()}};
  return <div className={'tg-game '+(isGrand?'tg-1000':'tg-500')}>
   <section className="tg-scene"><div className="tg-sky"/><div className="tg-sun"/><div className="tg-temple temple-left"/><div className="tg-temple temple-right"/><div className="tg-wing wing-left">✧</div><div className="tg-wing wing-right">✧</div><div className="tg-statue"><div className="statue-crown">♛</div><div className="statue-head">◉</div><div className="statue-body">◆</div></div><div className="tg-scene-vignette"/><div className="tg-title-plaque"><span>ⓘ</span><strong>TURURU <em>GARUDA</em> <b>{variant}</b></strong><small>FORTUNE TEMPLE</small></div><PigMascot/><div className="tg-scene-caption">✦ EL TEMPLO DE LA FORTUNA ✦</div></section>
   <div className="tg-machine"><div className="tg-machine-heading"><span>✧</span><b>TURURU GARUDA {variant}</b><button onClick={()=>setPayInfo(v=>!v)}>ⓘ PREMIOS</button></div>
    <div className="tg-reel-area"><div className="tg-reels">{grid.map((reel,c)=><div className={'tg-reel '+(spinning?'reel-moving':'')} key={c} onClick={()=>setSelectedReel(c)}>{reel.map((s,r)=><div key={r} className={'tg-symbol '+s.tone+' '+(lastWins.some(w=>w.cells.includes(c*3+r))?'winning':'')}><span>{s.mark}</span><small>{s.id==='wild'?'SUPER WILD':s.id==='scatter'?'SCATTER':s.id==='pig'?'TURURU':''}</small></div>)}</div>)}</div>
-    <aside className="tg-multiplier-rail"><span className="rail-label">FORTUNA</span>{multipliers.slice(0,5).map((m,i)=><b className={'rail-chip chip-'+i} key={m}>{m}x</b>)}<button onClick={nudge} disabled={!nudges||spinning}>EX<br/>NUDGE<br/><strong>{nudges}</strong></button></aside>
+    <aside className="tg-multiplier-rail"><span className="rail-label">FORTUNA</span>{(isGrand?grandMultipliers:multipliers).map((m,i)=><b className={'rail-chip chip-'+i} key={m}>{m}x</b>)}<button onClick={nudge} disabled={!nudges||spinning}>EX<br/>NUDGE<br/><strong>{nudges}</strong></button></aside>
    </div>
    <div className="tg-frame-foot"><span>25 LÍNEAS ACTIVAS</span><span>{cascade?'CASCADA '+cascade+'/3':'BUENA SUERTE'}</span><span>{freeSpins?'GIROS GRATIS '+freeSpins:'5 × 3 RODILLOS'}</span></div>
   </div>
