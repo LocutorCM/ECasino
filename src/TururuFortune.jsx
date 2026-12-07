@@ -1,62 +1,101 @@
-import React,{useMemo,useRef,useState} from 'react';
+import React,{useEffect,useMemo,useRef,useState} from 'react';
 import './tururu.css';
 
 const symbols=[
- {id:'pig',icon:'🐷',name:'Tururu',pay:8,weight:13},
- {id:'coin',icon:'🪙',name:'Moneda dorada',pay:5,weight:18},
- {id:'ingot',icon:'🧧',name:'Sobre de fortuna',pay:7,weight:12},
- {id:'lantern',icon:'🏮',name:'Farol',pay:4,weight:15},
- {id:'fan',icon:'🪭',name:'Abanico',pay:4,weight:15},
- {id:'drum',icon:'🥁',name:'Tambor',pay:3,weight:14},
- {id:'wild',icon:'👑',name:'Wild',pay:10,weight:5},
- {id:'scatter',icon:'✨',name:'Scatter',pay:0,weight:8}
+ {id:'mask',mark:'♛',name:'Máscara Garuda',pay:18,weight:5,tone:'mask'},
+ {id:'ruby',mark:'◆',name:'Rubí real',pay:10,weight:12,tone:'ruby'},
+ {id:'sapphire',mark:'⬟',name:'Zafiro',pay:8,weight:14,tone:'sapphire'},
+ {id:'emerald',mark:'⬢',name:'Esmeralda',pay:7,weight:14,tone:'emerald'},
+ {id:'pig',mark:'🐷',name:'Tururu',pay:12,weight:8,tone:'pig'},
+ {id:'gold',mark:'✥',name:'Amuleto dorado',pay:6,weight:15,tone:'gold'},
+ {id:'bell',mark:'♜',name:'Reliquia',pay:5,weight:16,tone:'bell'},
+ {id:'wild',mark:'W',name:'Super Wild',pay:22,weight:4,tone:'wild'},
+ {id:'scatter',mark:'✦',name:'Scatter',pay:0,weight:7,tone:'scatter'}
 ];
-const lineRows=[
+const paylines=[
  [1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],
  [0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[0,1,1,1,0],
  [2,1,1,1,2],[0,0,1,1,2],[2,2,1,1,0],[1,0,1,2,1],[1,2,1,0,1],
  [0,1,0,1,0],[2,1,2,1,2],[1,1,0,1,1],[1,1,2,1,1],[0,2,0,2,0],
  [2,0,2,0,2],[0,2,2,2,0],[2,0,0,0,2],[0,1,2,2,1],[2,1,0,0,1]
 ];
-const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-function draw(){const total=symbols.reduce((n,s)=>n+s.weight,0);return Array.from({length:total},(_,i)=>i).length&&(()=>{let r=Math.random()*total;for(const s of symbols){r-=s.weight;if(r<0)return s}return symbols[0]})()}
-function makeGrid(){return Array.from({length:3},()=>Array.from({length:5},draw))}
-function score(grid,scale,stake){let payout=0,won=new Set(),wins=[];for(let li=0;li<lineRows.length;li++){const line=lineRows[li],cells=line.map((row,col)=>grid[row][col]);let target=cells.find(s=>s.id!=='wild'&&s.id!=='scatter');if(!target)target=symbols.find(s=>s.id==='wild');let count=0;for(const s of cells){if(s.id==='scatter')break;if(s.id===target.id||s.id==='wild')count++;else break}if(count>=3){const multiplier=count===3?1.5:count===4?4:12;const amount=Math.floor(stake*target.pay*multiplier*scale);payout+=amount;for(let col=0;col<count;col++)won.add(line[col]*5+col);wins.push({line:li+1,count,amount})}}return{payout,won,wins}}
-function Pig(){return <div className="tururu-pig" aria-label="Puerquito Tururu sonriente"><span className="pig-crown">♛</span><span className="pig-ear left"/><span className="pig-ear right"/><span className="pig-face"><i className="pig-eye left-eye"/><i className="pig-eye right-eye"/><b className="pig-snout"><i/><i/></b><span className="pig-smile"/></span><span className="pig-coin">🪙</span></div>}
+const multipliers=[20,25,15,50,10,30,100,5];
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const draw=()=>{let n=Math.random()*symbols.reduce((a,s)=>a+s.weight,0);for(const s of symbols){n-=s.weight;if(n<0)return s}return symbols[0]};
+const makeGrid=()=>Array.from({length:5},()=>Array.from({length:3},draw));
+const evaluate=(grid,bet,scale)=>{
+ let total=0,wins=[];
+ paylines.forEach((line,index)=>{
+  const cells=line.map((row,col)=>grid[col][row]);
+  const first=cells.find(s=>!['wild','scatter'].includes(s.id));
+  const target=first||symbols.find(s=>s.id==='wild');
+  let count=0;
+  for(const s of cells){if(s.id==='scatter')break;if(s.id===target.id||s.id==='wild')count++;else break}
+  if(count>=3){const base=count===3?1:count===4?3.5:10;const amount=Math.floor(bet*target.pay*base*scale/25);total+=amount;wins.push({line:index+1,count,amount,cells:line.slice(0,count).map((row,col)=>col*3+row)})}
+ });
+ return {total,wins};
+};
+function PigMascot(){return <div className="tg-pig" aria-label="Tururu, puerquito de la fortuna"><div className="tg-pig-ear ear-a"/><div className="tg-pig-ear ear-b"/><div className="tg-pig-body"/><div className="tg-pig-head"><i className="tg-eye eye-a"/><i className="tg-eye eye-b"/><b className="tg-snout"><i/><i/></b><i className="tg-mouth"/></div><span className="tg-pig-spark">✦</span></div>}
 export default function TururuFortune({variant,balance,busy,onStart,onFinish}){
- const [bet,setBet]=useState(variant==='1000'?100:50),[grid,setGrid]=useState(makeGrid),[spinning,setSpinning]=useState(false),[result,setResult]=useState(null),[freeSpins,setFreeSpins]=useState(0),[cascade,setCascade]=useState(0);
- const lock=useRef(false),scale=variant==='1000'?2.1:1.35,name='Tururu Fortune '+variant;
- const scatterCount=useMemo(()=>grid.flat().filter(s=>s.id==='scatter').length,[grid]);
+ const isGrand=variant==='1000',scale=isGrand?1.55:1;
+ const [bet,setBet]=useState(isGrand?100:50),[grid,setGrid]=useState(makeGrid),[spinning,setSpinning]=useState(false),[result,setResult]=useState(null),[freeSpins,setFreeSpins]=useState(0),[cascade,setCascade]=useState(0),[multiplier,setMultiplier]=useState(25),[nudges,setNudges]=useState(0),[selectedReel,setSelectedReel]=useState(0),[auto,setAuto]=useState(false),[quick,setQuick]=useState(false),[sound,setSound]=useState(true),[payInfo,setPayInfo]=useState(false),[lastWins,setLastWins]=useState([]);
+ const lock=useRef(false),stop=useRef(false),autoRef=useRef(false);
+ const name='Tururu Fortune '+variant;
+ const scatters=useMemo(()=>grid.flat().filter(s=>s.id==='scatter').length,[grid]);
+ useEffect(()=>{autoRef.current=auto},[auto]);
+ useEffect(()=>()=>{autoRef.current=false;stop.current=true},[]);
+ const sleep=async ms=>{await wait(quick?Math.min(65,ms):ms)};
  async function spin(){
   if(lock.current||busy||spinning)return;
   const free=freeSpins>0,amount=free?0:bet;
   if(!free&&!onStart(amount))return;
-  lock.current=true;setSpinning(true);setResult(null);setCascade(0);
+  lock.current=true;stop.current=false;setSpinning(true);setResult(null);setLastWins([]);setCascade(0);
   if(free)setFreeSpins(v=>Math.max(0,v-1));
   let final=makeGrid();
-  for(let t=0;t<16;t++){setGrid(makeGrid());await delay(75+t*3)}
-  setGrid(final);await delay(300);
-  let total=0,rounds=0,first=score(final,scale,bet);
-  total+=first.payout;
-  let active=first.won;
-  while(active.size&&rounds<3){
-   rounds++;setCascade(rounds);const next=final.map((row,r)=>row.map((s,col)=>active.has(r*5+col)?draw():s));final=next;setGrid(final);await delay(520);
-   const nextScore=score(final,scale,bet);
-   total+=Math.floor(nextScore.payout*(rounds===1?1.2:rounds===2?1.45:1.8));active=nextScore.won;
+  for(let turn=0;turn<15;turn++){if(stop.current)break;setGrid(makeGrid());await sleep(85+turn*5)}
+  const chosen=makeGrid();
+  for(let col=0;col<5;col++){if(stop.current){setGrid(chosen);break}setGrid(old=>old.map((r,c)=>c===col?chosen[col]:r));await sleep(quick?80:210)}
+  final=chosen;setGrid(final);await sleep(quick?50:260);
+  let scored=evaluate(final,bet,scale),total=scored.total,winCells=scored.wins.flatMap(w=>w.cells),rounds=0;
+  setLastWins(scored.wins);
+  while(winCells.length&&rounds<3&&!stop.current){
+   rounds++;setCascade(rounds);await sleep(quick?100:420);
+   final=final.map((col,c)=>col.map((s,r)=>winCells.includes(c*3+r)?draw():s));
+   setGrid(final);await sleep(quick?80:330);
+   scored=evaluate(final,bet,scale);total+=Math.floor(scored.total*(rounds===1?1.15:rounds===2?1.35:1.6));winCells=scored.wins.flatMap(w=>w.cells);setLastWins(scored.wins);
   }
-  const scatters=final.flat().filter(s=>s.id==='scatter').length;
-  let awarded=scatters>=5?18:scatters===4?12:scatters===3?8:0;
-  if(awarded){setFreeSpins(v=>v+awarded);total+=Math.floor(bet*scale*(scatters===3?2:scatters===4?5:10))}
-  setResult({payout:total,scatters,awarded,cascades:rounds,free});
-  onFinish(name,total,(total?'¡Tururu encontró fortuna! ':'Ronda sin combinación. ')+(scatters>=3?' '+awarded+' giros gratis.':'')+(rounds?' '+rounds+' cascadas.':''),amount);
+  const scatterCount=final.flat().filter(s=>s.id==='scatter').length;
+  const awarded=scatterCount>=5?20:scatterCount===4?12:scatterCount===3?8:0;
+  if(awarded){setFreeSpins(v=>v+awarded);total+=Math.floor(bet*scale*(scatterCount===3?2:scatterCount===4?5:12))}
+  const x=multipliers[Math.floor(Math.random()*multipliers.length)];
+  const hasWin=total>0;total=hasWin?Math.floor(total*x/25):0;setMultiplier(x);
+  const extra=Math.random()<.14?1:0;if(extra)setNudges(v=>v+1);
+  setResult({payout:total,scatterCount,awarded,cascades:rounds,free,multiplier:x});
+  onFinish(name,total,(hasWin?'¡Premio de fortuna! ':'Sin combinación ganadora. ')+(awarded?' '+awarded+' giros gratis.':'')+(rounds?' '+rounds+' cascadas.':'')+' Multiplicador x'+x,amount);
   setSpinning(false);lock.current=false;
+  if(autoRef.current&&!stop.current){await wait(700);if(autoRef.current)spin()}
  }
- return <div className={'tururu-game variant-'+variant}>
-  <div className="tururu-banner"><div className="tururu-brand"><span>✦ EDICIÓN DE LA FORTUNA ✦</span><h2>TURURU <em>FORTUNE {variant}</em></h2><p>Gira con el puerquito sonriente y encuentra la fortuna</p></div><Pig/><div className="tururu-jackpot"><small>PREMIO DE TEMPORADA</small><b>{variant==='1000'?'1,000,000':'500,000'}</b><span>MONEDAS DEMO</span></div></div>
-  <div className="tururu-machine"><div className="tururu-machine-top"><span>🐷 TURURU'S GOLDEN TEMPLE</span><span>25 LÍNEAS · 5 × 3</span></div><div className={'tururu-reels '+(spinning?'is-spinning':'')}>{grid.map((row,r)=>row.map((s,col)=><div key={r+'-'+col} className={'tururu-symbol '+(s.id==='wild'?'wild':s.id==='scatter'?'scatter':s.id==='pig'?'pig-symbol':'') }><span>{s.icon}</span><small>{s.id==='wild'?'WILD':s.id==='scatter'?'SCATTER':''}</small></div>))}</div><div className="tururu-machine-foot"><span>✦ 25 LÍNEAS ACTIVAS ✦</span><span>{cascade? 'CASCADA '+cascade+'/3':'BUENA SUERTE'}</span></div></div>
-  {result&&<div className={'tururu-result '+(result.payout?'win':'')}><b>{result.payout?'¡TURURU TE TRAJO FORTUNA!':'SIGUE INTENTANDO'}</b><strong>{result.payout?'+'+result.payout.toLocaleString('es-MX')+' 🪙':'—'}</strong><small>{result.scatters>=3?'¡BONO DE GIROS GRATIS!':result.cascades?'Combinaciones en cascada':'Cada giro es una nueva ronda'}</small></div>}
-  <div className="tururu-controls"><div className="tururu-bet"><label>APUESTA POR GIRO</label><div><button disabled={spinning||busy} onClick={()=>setBet(v=>Math.max(10,v-10))}>−</button><strong>{bet.toLocaleString('es-MX')} 🪙</strong><button disabled={spinning||busy} onClick={()=>setBet(v=>Math.min(5000,v+10))}>+</button></div></div><button className="tururu-spin" disabled={spinning||busy||(!freeSpins&&balance<bet)} onClick={spin}>{spinning?'GIRANDO…':freeSpins?'GIRO GRATIS · '+freeSpins:'GIRAR · '+bet.toLocaleString('es-MX')+' 🪙'}</button><div className="tururu-free"><small>GIROS GRATIS</small><b>{freeSpins}</b></div></div>
-  <div className="tururu-paytable"><div><b>👑 WILD</b><span>Sustituye símbolos comunes</span></div><div><b>✨ SCATTER</b><span>3, 4 o 5 activan 8, 12 o 18 giros gratis</span></div><div><b>🌊 CASCADA</b><span>Los símbolos ganadores desaparecen y caen nuevos</span></div><div><b>🐷 TURURU</b><span>Símbolo especial de la fortuna</span></div></div>
-  <p className="tururu-disclaimer">Juego original de entretenimiento. Las monedas son ficticias, no tienen valor monetario y no se pueden retirar.</p>
+ function nudge(){
+  if(spinning||!nudges)return;
+  const col=selectedReel;
+  setGrid(old=>old.map((reel,i)=>i===col?[reel[2],reel[0],reel[1]]:reel));
+  setNudges(v=>v-1);setResult({payout:0,scatterCount:0,awarded:0,cascades:0,free:false,nudged:true});
+ }
+ const setAutoMode=()=>{if(auto){setAuto(false);autoRef.current=false;stop.current=true}else{setAuto(true);autoRef.current=true;spin()}};
+ return <div className={'tg-game '+(isGrand?'tg-1000':'tg-500')}>
+  <section className="tg-scene"><div className="tg-sky"/><div className="tg-sun"/><div className="tg-temple temple-left"/><div className="tg-temple temple-right"/><div className="tg-wing wing-left">✧</div><div className="tg-wing wing-right">✧</div><div className="tg-statue"><div className="statue-crown">♛</div><div className="statue-head">◉</div><div className="statue-body">◆</div></div><div className="tg-scene-vignette"/><div className="tg-title-plaque"><span>ⓘ</span><strong>TURURU <em>GARUDA</em> <b>{variant}</b></strong><small>FORTUNE TEMPLE</small></div><PigMascot/><div className="tg-scene-caption">✦ EL TEMPLO DE LA FORTUNA ✦</div></section>
+  <div className="tg-machine"><div className="tg-machine-heading"><span>✧</span><b>TURURU GARUDA {variant}</b><button onClick={()=>setPayInfo(v=>!v)}>ⓘ PREMIOS</button></div>
+   <div className="tg-reel-area"><div className="tg-reels">{grid.map((reel,c)=><div className={'tg-reel '+(spinning?'reel-moving':'')} key={c} onClick={()=>setSelectedReel(c)}>{reel.map((s,r)=><div key={r} className={'tg-symbol '+s.tone+' '+(lastWins.some(w=>w.cells.includes(c*3+r))?'winning':'')}><span>{s.mark}</span><small>{s.id==='wild'?'SUPER WILD':s.id==='scatter'?'SCATTER':s.id==='pig'?'TURURU':''}</small></div>)}</div>)}</div>
+    <aside className="tg-multiplier-rail"><span className="rail-label">FORTUNA</span>{multipliers.slice(0,5).map((m,i)=><b className={'rail-chip chip-'+i} key={m}>{m}x</b>)}<button onClick={nudge} disabled={!nudges||spinning}>EX<br/>NUDGE<br/><strong>{nudges}</strong></button></aside>
+   </div>
+   <div className="tg-frame-foot"><span>25 LÍNEAS ACTIVAS</span><span>{cascade?'CASCADA '+cascade+'/3':'BUENA SUERTE'}</span><span>{freeSpins?'GIROS GRATIS '+freeSpins:'5 × 3 RODILLOS'}</span></div>
+  </div>
+  {payInfo&&<div className="tg-pay-panel"><button onClick={()=>setPayInfo(false)}>×</button><b>TABLA DE PREMIOS</b><span>Super Wild sustituye los símbolos de gema y reliquia.</span><span>3 / 4 / 5 símbolos iguales desde el primer rodillo: premio creciente.</span><span>3 o más Scatter: activa 8, 12 o 20 giros gratis.</span><span>El multiplicador lateral aumenta el premio de la ronda.</span></div>}
+  <div className="tg-status"><div><small>GANANCIAS</small><strong>{result?.payout?result.payout.toLocaleString('es-MX'):'0'}</strong></div><div className="tg-status-message">{result?.nudged?'RODILLO MOVIDO':result?.payout?'¡TURURU ENCONTRÓ FORTUNA!':result?'PRUEBA TU SUERTE':'LISTO PARA GIRAR'}</div><div><small>MULTIPLICADOR</small><strong>x{multiplier}</strong></div></div>
+  {result?.payout>0&&<div className="tg-win-pop">✦ ¡PREMIO! +{result.payout.toLocaleString('es-MX')} MONEDAS ✦</div>}
+  <div className="tg-console"><div className="tg-pig-medallion"><PigMascot/></div><div className="tg-balance"><small>SALDO</small><b>{Math.floor(balance).toLocaleString('es-MX')}</b></div><div className="tg-bet-control"><small>APUESTA</small><div><button disabled={spinning} onClick={()=>setBet(v=>Math.max(10,v-10))}>−</button><b>{bet}</b><button disabled={spinning} onClick={()=>setBet(v=>Math.min(5000,v+10))}>+</button></div></div><button className="tg-spin" disabled={spinning||busy||(!freeSpins&&balance<bet)} onClick={spin}><span>{spinning?'Ⅱ':'↻'}</span><b>{spinning?'GIRANDO':freeSpins?'GIRO GRATIS':'GIRAR'}</b></button><div className="tg-side-controls"><button disabled={spinning||busy} onClick={setAutoMode} className={auto?'active':''}>⟳<small>{auto?'PARAR AUTO':'AUTO'}</small></button><button disabled={!spinning} onClick={()=>{stop.current=true;setAuto(false);autoRef.current=false}}>ϟ<small>PARADA RÁPIDA</small></button><button onClick={()=>setSound(v=>!v)}>♫<small>{sound?'SONIDO ON':'SONIDO OFF'}</small></button></div></div>
+  <div className="tg-bottom"><span>LV 0</span><b>MONEDAS DE JUEGO</b><strong>{Math.floor(balance).toLocaleString('es-MX')}</strong><label>✦ DEMO ✦</label></div>
+  <div className="tg-nudge-select"><span>EX NUDGE · SELECCIONA RODILLO</span>{[0,1,2,3,4].map(n=><button key={n} className={selectedReel===n?'selected':''} onClick={()=>setSelectedReel(n)}>{n+1}</button>)}<button disabled={!nudges||spinning} onClick={nudge}>MOVER RODILLO ({nudges})</button></div>
+  <p className="tg-disclaimer">Juego de entretenimiento con monedas virtuales sin valor monetario. No permite depósitos ni retiros.</p>
  </div>
 }
