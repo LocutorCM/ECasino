@@ -46,7 +46,7 @@ jobs:
       - name: Build web app
         run: npm run build
       - name: Package macOS Intel app (DMG)
-        run: npx electron-builder --mac dmg --x64
+        run: npx electron-builder --mac dmg --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: ECasino-macOS-Intel-DMG
