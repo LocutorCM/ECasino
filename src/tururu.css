@@ -95,3 +95,159 @@
 
 /* Final release candidate: tactile audio controls */
 .tg-side-controls button:focus-visible{outline:2px solid #ffe08a;outline-offset:3px}.tg-side-controls button:active{transform:translateY(1px);filter:brightness(1.2)}
+
+
+/* TURURU FORTUNE — ornate rose-gold temple cabinet redesign */
+.tg-game{
+ --gold:#ffe4a0;--gold2:#fff4d4;--rose:#e77d9c;--rose2:#ffb6c7;--violet:#50234f;
+ max-width:1180px;padding:10px 10px 20px;
+ background:radial-gradient(ellipse at 50% 0%,#642b50 0%,#211326 48%,#0b0910 100%);
+ border:1px solid #d99b71;border-radius:20px;
+ box-shadow:0 0 0 3px #32172c,0 18px 55px #000b,inset 0 0 55px #e88ba51c;
+}
+.tg-scene{
+ height:clamp(240px,34vw,365px);border:7px ridge #d8a85f;border-bottom-width:11px;
+ border-radius:15px 15px 5px 5px;
+ background:
+  radial-gradient(ellipse at 50% 70%,#ffdb9e 0,transparent 25%),
+  radial-gradient(ellipse at 50% 45%,#d55e8a 0,#7d376d 36%,#291b43 76%);
+ box-shadow:inset 0 0 0 3px #ffe1a1,inset 0 0 55px #16091d,0 10px 28px #000b;
+}
+.tg-sky{background:
+ radial-gradient(circle at 50% 54%,#ffe7b4 0 3%,#f9b4a6 12%,#b75b8a 35%,transparent 65%),
+ repeating-conic-gradient(from 0deg at 50% 58%,#ffdf9b0b 0deg 3deg,transparent 3deg 15deg),
+ linear-gradient(180deg,#241a43 0%,#673568 46%,#d46f83 77%,#f1b77e 100%);}
+.tg-sun{width:48%;height:110%;left:26%;bottom:-65%;background:#ffdc9a;filter:blur(42px);opacity:.72}
+.tg-temple{width:29%;height:72%;opacity:.92;filter:drop-shadow(0 0 12px #ffcf7c66);background:
+ linear-gradient(90deg,#421d35,#d58a63 12%,#5d2a4a 26%,#f1c17b 49%,#6a3153 72%,#e1a36b 89%,#3d1c33);}
+.tg-wing{color:#ffe8b0;text-shadow:0 0 5px #fff2c7,0 5px 0 #9b4a31,0 10px 25px #1a0719;opacity:.94}
+.wing-left,.wing-right{border-top:14px ridge #ffe0a0;background:repeating-linear-gradient(160deg,#fff0bd 0 5px,#d58a42 7px 11px,transparent 13px 20px)}
+.tg-statue{height:83%;width:20%;filter:drop-shadow(0 8px 15px #190916)}
+.statue-crown{color:#fff0a9;text-shadow:0 3px 0 #8c3c24,0 0 18px #ffcb57}
+.statue-head{background:radial-gradient(circle at 35% 30%,#fff1b4,#d78932 62%,#622344);border-color:#ffe5a1}
+.statue-body{background:linear-gradient(90deg,#6e2850,#f8d48a 23%,#a93e66 50%,#ffe0a0 76%,#6b2850);border-color:#ffe3a0}
+.tg-title-plaque{
+ left:2%;right:2%;height:68px;border:5px ridge #f1c779;
+ background:linear-gradient(180deg,#8e3e65 0%,#4a1e45 48%,#7d345b 100%);
+ box-shadow:0 5px 15px #180713,inset 0 0 18px #ffc6d54a;
+ color:#fff0b8;text-shadow:0 2px 0 #4e153c,0 0 15px #ffcf77;
+}
+.tg-title-plaque strong{font-size:clamp(18px,3.2vw,34px);letter-spacing:1.2px}
+.tg-title-plaque em{color:#ffc2d3}
+.tg-title-plaque b{color:#ffe57e;text-shadow:0 0 10px #ffce4c}
+.tg-title-plaque small{bottom:6px;color:#ffcfda;letter-spacing:3px}
+.tg-scene-caption{bottom:10px;color:#fff0c0;text-shadow:0 2px 7px #4b1740;font-size:10px}
+.tg-pig{filter:drop-shadow(0 8px 10px #40102e99) drop-shadow(0 0 8px #ffd58b66)}
+.tg-pig-body,.tg-pig-head{background:radial-gradient(circle at 32% 25%,#fff0e7,#f7a4b0 58%,#bc536e);border-color:#ffe8df}
+.tg-pig-ear{background:linear-gradient(130deg,#ffd6d5,#dc7189);border-color:#ffe8df}
+.tg-snout{background:linear-gradient(#ffc2c1,#e97991);border-color:#ffe1d5}
+.tg-pig-spark{color:#fff0a8;text-shadow:0 0 14px #ffd55c}
+.tg-machine{
+ border:7px ridge #d9a75f;border-top:0;padding:0 15px 13px;
+ background:linear-gradient(90deg,#6b2850 0%,#351a3a 9%,#1b1027 50%,#351a3a 91%,#6b2850 100%);
+ box-shadow:0 14px 28px #000b,inset 0 0 24px #f7b8d52a;
+}
+.tg-machine-heading{
+ height:51px;margin:0 -15px 10px;padding:0 20px;
+ border:5px ridge #e9bd78;background:linear-gradient(#a95075,#4e2049 52%,#8e3e65);
+ color:#fff0bc;text-shadow:0 2px #50183b;
+}
+.tg-machine-heading b{font-size:clamp(16px,2.9vw,25px);letter-spacing:1.7px}
+.tg-machine-heading>span{color:#ffe9a3;text-shadow:0 0 12px #ffcf5d}
+.tg-machine-heading button{border:1px solid #efc77e;background:linear-gradient(#79355e,#3c1b3b);color:#ffe6ad}
+.tg-reel-area{max-width:970px;grid-template-columns:minmax(0,1fr) 104px;gap:10px}
+.tg-reels{
+ gap:6px;padding:9px;border:6px ridge #f1cc7c;
+ background:linear-gradient(90deg,#61264a,#190e22 12%,#2a1230 50%,#190e22 88%,#61264a);
+ box-shadow:inset 0 0 25px #000,0 0 0 2px #6f3153,0 0 22px #f3a5c23b;
+}
+.tg-reel{gap:5px}
+.tg-symbol{
+ min-height:clamp(68px,10.5vw,126px);border:4px ridge #ffe0a0;border-radius:8px;
+ background:radial-gradient(circle at 50% 32%,#fff8dc,#f3c66f 48%,#a35b38 82%);
+ box-shadow:inset 0 0 18px #fff9d4,0 3px 7px #000b,0 0 8px #ffdf9b55;
+}
+.tg-symbol:before{inset:5px;border:1px solid #fff1c7;border-radius:4px;box-shadow:inset 0 0 8px #fff6}
+.tg-symbol>span{font-size:clamp(34px,5.5vw,70px);text-shadow:0 2px 0 #fff8d2,0 5px 4px #52260b99}
+.tg-symbol small{font-size:clamp(6px,.95vw,10px);letter-spacing:1px}
+.tg-symbol.ruby{background:radial-gradient(circle,#fff0d4,#ef5b75 39%,#6c183d 78%);color:#ffe1ad}
+.tg-symbol.sapphire{background:radial-gradient(circle,#f0ffff,#39a7ed 40%,#192c75 78%);color:#d7f7ff}
+.tg-symbol.emerald{background:radial-gradient(circle,#f0ffd9,#48c87a 42%,#12432e 78%);color:#e1ffb9}
+.tg-symbol.pig{background:radial-gradient(circle,#fff2e8,#f7a4b0 55%,#8e3158);color:#fff5dc}
+.tg-symbol.mask,.tg-symbol.wild{background:radial-gradient(circle,#fff8c9,#f1b73c 46%,#7a2751);color:#672044;box-shadow:inset 0 0 20px #fff4a0,0 0 16px #ffd35b}
+.tg-symbol.wild>span{color:#fff6c8;text-shadow:0 3px #8d2f4d,0 0 14px #ffedaa}
+.tg-symbol.scatter{background:radial-gradient(circle,#fff0ff,#c66fe5 45%,#4d1e69);color:#ffe5ff}
+.tg-symbol.bell{background:radial-gradient(circle,#fff8c8,#e4a94e 55%,#73365a);color:#fff2b1}
+.tg-symbol.winning{animation:tg-win-pulse .42s ease-in-out infinite alternate;outline:2px solid #fff3ad}
+.tg-multiplier-rail{
+ border:4px ridge #f0bd75;background:linear-gradient(90deg,#541a45,#a53e67,#4d1b46);
+ box-shadow:inset 0 0 16px #190816,0 0 12px #f3a4c233;border-radius:7px;
+}
+.rail-label{font-size:9px;color:#fff0b8;letter-spacing:1.5px}
+.rail-chip{width:clamp(52px,7.5vw,80px);border:4px ridge #ffe7a0;background:radial-gradient(circle at 35% 25%,#fffbd2,#e89b3e 48%,#6c2446 82%);box-shadow:0 3px 8px #170813,0 0 10px #ffd67b55;color:#fff6c9}
+.chip-1{background:radial-gradient(circle at 35% 25%,#fff,#b56be5 48%,#38205e)}
+.chip-2{background:radial-gradient(circle at 35% 25%,#fff,#ec68a7 48%,#651c4b)}
+.chip-3{background:radial-gradient(circle at 35% 25%,#fff,#6fc3e8 48%,#23435e)}
+.chip-4{background:radial-gradient(circle at 35% 25%,#fff,#e8bd4d 48%,#613b12)}
+.tg-multiplier-rail>button{border:3px ridge #ffe09a;background:linear-gradient(#d45470,#57183d);color:#fff0b8;border-radius:9px}
+.tg-frame-foot{color:#ffe2a0;font-size:9px;letter-spacing:1.2px}
+.tg-status{
+ border:5px ridge #e0ad6a;border-top:0;
+ background:linear-gradient(#8e4265,#381a3a 52%,#6b2d54);
+ color:#fff0b6;box-shadow:inset 0 0 18px #ffb6d51c;
+}
+.tg-status small{color:#f2c8a1}
+.tg-status strong{font-size:clamp(17px,2.3vw,23px);text-shadow:0 0 10px #ffd88c44}
+.tg-status-message{color:#ffe57e;text-shadow:0 0 12px #ffcd58}
+.tg-win-pop{
+ border:2px ridge #ffe08a;background:linear-gradient(90deg,#4e1b42,#b94c6b,#4e1b42);
+ color:#fff5c7;box-shadow:0 0 25px #ffcf5b66;font-size:clamp(13px,2vw,18px)
+}
+.tg-console{
+ border:5px ridge #e9bb79;border-top:0;
+ background:linear-gradient(180deg,#a34c70 0%,#572448 48%,#24112b 100%);
+ box-shadow:0 10px 20px #000a,inset 0 0 25px #ffc1d52b;
+}
+.tg-pig-medallion{border:6px ridge #ffe08b;background:radial-gradient(circle,#fff0bd,#d16b77 70%,#652247);box-shadow:0 0 18px #ffcf6b}
+.tg-balance small,.tg-bet-control small{color:#f2c9a2}
+.tg-balance b,.tg-bet-control b{color:#fff1bd;text-shadow:0 0 9px #ffd98b55}
+.tg-bet-control button{border:3px ridge #ffe5a0;background:linear-gradient(#ffe6a0,#c66a43);color:#5a2341;box-shadow:0 2px 5px #170a1c}
+.tg-spin{
+ width:100px;height:100px;border:8px ridge #fff0a9;
+ background:radial-gradient(circle at 35% 25%,#fff8c5,#f4b84a 48%,#a63e55 82%);
+ color:#642344;box-shadow:0 0 0 4px #4a1a3c,0 0 22px #ffcf69a6,0 5px 14px #000b,inset 0 0 12px #fff7b9;
+}
+.tg-spin span{font-size:40px}.tg-spin b{font-size:12px}
+.tg-side-controls button{
+ border:4px ridge #ffe0a0;background:radial-gradient(circle,#f3c36e,#a34c69 70%,#4b1b43);
+ color:#fff4c8;box-shadow:0 3px 8px #1c0b1d,0 0 10px #ffcf6b44;
+}
+.tg-side-controls button.active{box-shadow:0 0 0 2px #fff0b3,0 0 20px #ffe27b}
+.tg-bottom{background:linear-gradient(90deg,#32132e,#1b1024,#32132e);border-color:#80503d;color:#f5d995}
+.tg-bottom>span{background:#6a3762;color:#fff0d2;border:1px solid #e5b978}
+.tg-bottom strong{color:#fff0bd}
+.tg-nudge-select{color:#f3d9a0}
+.tg-nudge-select button{border:1px solid #b87963;background:linear-gradient(#562442,#28132c);color:#ffe5ac}
+.tg-nudge-select button.selected{background:linear-gradient(#ffe6a0,#d27b59);color:#542044;border-color:#fff0ad}
+.tg-pay-panel{border:2px ridge #e8b76e;background:linear-gradient(120deg,#6a2b50,#27152d);color:#ffe6b2}
+.tg-pay-panel>b{color:#fff1bd}
+.tg-disclaimer{color:#c0a9b4}
+@media(max-width:650px){
+ .tg-game{padding:5px 5px 14px;border-radius:13px}
+ .tg-scene{height:220px;border-width:5px}
+ .tg-title-plaque{height:49px}
+ .tg-machine{padding:0 5px 8px;border-width:4px}
+ .tg-machine-heading{margin:0 -5px 7px;height:41px;padding:0 8px}
+ .tg-reel-area{grid-template-columns:minmax(0,1fr) 62px;gap:4px}
+ .tg-reels{padding:4px;gap:3px;border-width:4px}
+ .tg-symbol{min-height:clamp(60px,19vw,104px);border-width:2px;border-radius:5px}
+ .tg-multiplier-rail{border-width:3px}
+ .rail-chip{width:clamp(40px,11vw,56px);border-width:2px}
+ .tg-console{border-width:4px}
+ .tg-spin{width:76px;height:76px;border-width:5px}
+}
+@media(max-width:380px){
+ .tg-scene{height:195px}
+ .tg-title-plaque strong{font-size:13px}
+ .tg-spin{width:66px;height:66px}
+}
