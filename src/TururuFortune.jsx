@@ -41,8 +41,8 @@ export default function TururuFortune({variant,balance,busy,onStart,onFinish}){
   let active=first.won;
   while(active.size&&rounds<3){
    rounds++;setCascade(rounds);const next=final.map((row,r)=>row.map((s,col)=>active.has(r*5+col)?draw():s));final=next;setGrid(final);await delay(520);
-   const nextScore=score(final,scale)*(rounds===1?1.2:rounds===2?1.45:1.8);
-   total+=Math.floor(nextScore.payout);active=nextScore.won;
+   const nextScore=score(final,scale,bet);
+   total+=Math.floor(nextScore.payout*(rounds===1?1.2:rounds===2?1.45:1.8));active=nextScore.won;
   }
   const scatters=final.flat().filter(s=>s.id==='scatter').length;
   let awarded=scatters>=5?18:scatters===4?12:scatters===3?8:0;
