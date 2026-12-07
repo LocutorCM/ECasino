@@ -1,0 +1,15 @@
+appId: com.locutorcm.ecasino
+productName: ECasino
+directories:
+  output: release
+files:
+  - dist/**/*
+  - electron/**/*
+mac:
+  target:
+    - dmg
+  category: public.app-category.games
+  minimumSystemVersion: '12.0'
+dmg:
+  sign: false
+  artifactName: ECasino-${version}-macOS-${arch}.${ext}
