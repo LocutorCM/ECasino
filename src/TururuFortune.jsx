@@ -19,8 +19,8 @@ const paylines=[
  [0,1,0,1,0],[2,1,2,1,2],[1,1,0,1,1],[1,1,2,1,1],[0,2,0,2,0],
  [2,0,2,0,2],[0,2,2,2,0],[2,0,0,0,2],[0,1,2,2,1],[2,1,0,0,1]
 ];
-const multipliers=[20,25,15,50,10];
-const grandMultipliers=[500,1000,750,2000,250];
+const multipliers=[2,3,5,8,12];
+const grandMultipliers=[3,5,10,20,50];
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const draw=()=>{let n=Math.random()*symbols.reduce((a,s)=>a+s.weight,0);for(const s of symbols){n-=s.weight;if(n<0)return s}return symbols[0]};
 const makeGrid=()=>Array.from({length:5},()=>Array.from({length:3},draw));
@@ -39,7 +39,7 @@ const evaluate=(grid,bet,scale)=>{
 function PigMascot(){return <div className="tg-pig" aria-label="Tururu, puerquito de la fortuna"><div className="tg-pig-ear ear-a"/><div className="tg-pig-ear ear-b"/><div className="tg-pig-body"/><div className="tg-pig-head"><i className="tg-eye eye-a"/><i className="tg-eye eye-b"/><b className="tg-snout"><i/><i/></b><i className="tg-mouth"/></div><span className="tg-pig-spark">✦</span></div>}
 export default function TururuFortune({variant,balance,busy,onStart,onFinish}){
  const isGrand=variant==='1000',scale=isGrand?1.55:1;
- const [bet,setBet]=useState(isGrand?100:50),[grid,setGrid]=useState(makeGrid),[spinning,setSpinning]=useState(false),[result,setResult]=useState(null),[freeSpins,setFreeSpins]=useState(0),[cascade,setCascade]=useState(0),[multiplier,setMultiplier]=useState(25),[nudges,setNudges]=useState(0),[selectedReel,setSelectedReel]=useState(0),[auto,setAuto]=useState(false),[quick,setQuick]=useState(false),[sound,setSound]=useState(true),[payInfo,setPayInfo]=useState(false),[lastWins,setLastWins]=useState([]);
+ const [bet,setBet]=useState(isGrand?100:50),[grid,setGrid]=useState(makeGrid),[spinning,setSpinning]=useState(false),[result,setResult]=useState(null),[freeSpins,setFreeSpins]=useState(0),[cascade,setCascade]=useState(0),[multiplier,setMultiplier]=useState(1),[nudges,setNudges]=useState(0),[selectedReel,setSelectedReel]=useState(0),[auto,setAuto]=useState(false),[quick,setQuick]=useState(false),[sound,setSound]=useState(true),[payInfo,setPayInfo]=useState(false),[lastWins,setLastWins]=useState([]);
  const lock=useRef(false),stop=useRef(false),autoRef=useRef(false),audioRef=useRef(null);
  function playSfx(kind){
   if(!sound)return;
@@ -94,8 +94,9 @@ export default function TururuFortune({variant,balance,busy,onStart,onFinish}){
   const awarded=scatterCount>=5?20:scatterCount===4?12:scatterCount===3?8:0;
   if(awarded){setFreeSpins(v=>v+awarded);total+=Math.floor(bet*scale*(scatterCount===3?2:scatterCount===4?5:12))}
   const railMultipliers=isGrand?grandMultipliers:multipliers;
-  const x=railMultipliers[Math.floor(Math.random()*railMultipliers.length)];
-  const hasWin=total>0;total=hasWin?Math.floor(total*x/25):0;setMultiplier(x);
+  const wildCount=final.flat().filter(s=>s.id==='wild').length;
+  const x=wildCount?railMultipliers[Math.min(railMultipliers.length-1,wildCount-1)]:1;
+  const hasWin=total>0;total=hasWin?Math.floor(total*x):0;setMultiplier(x);
   const extra=Math.random()<.14?1:0;if(extra)setNudges(v=>v+1);
   setResult({payout:total,scatterCount,awarded,cascades:rounds,free,multiplier:x});if(total>0)playSfx('win');if(awarded)playSfx('bonus');
   onFinish(name,total,(hasWin?'¡Premio de fortuna! ':'Sin combinación ganadora. ')+(awarded?' '+awarded+' giros gratis.':'')+(rounds?' '+rounds+' cascadas.':'')+' Multiplicador x'+x,amount);
@@ -108,7 +109,7 @@ export default function TururuFortune({variant,balance,busy,onStart,onFinish}){
   const shifted=grid.map((reel,i)=>i===col?[reel[2],reel[0],reel[1]]:reel);
   setGrid(shifted);setNudges(v=>v-1);playSfx('nudge');
   const scored=evaluate(shifted,bet,scale);
-  const bonus=scored.total?Math.floor(scored.total*multiplier/25):0;
+  const bonus=scored.total?Math.floor(scored.total*multiplier):0;
   setLastWins(scored.wins);
   setResult({payout:bonus,scatterCount:0,awarded:0,cascades:0,free:false,nudged:true});
   if(bonus>0)onFinish(name,bonus,'Premio adicional de Ex Nudge en rodillo '+(col+1)+'.',0);
