@@ -89,3 +89,6 @@
 @media(max-width:380px){.tg-reel-area{grid-template-columns:minmax(0,1fr) 54px}.tg-symbol{min-height:53px}.tg-symbol>span{font-size:24px}.tg-pig{transform:scale(.72);right:0}.tg-console{grid-template-columns:48px 1fr 1fr 68px}.tg-spin{width:64px;height:64px}}
 
 /* Rebuild trigger: Tururu Garuda release validation. */
+
+/* Audio feedback controls */
+.tg-side-controls button:focus-visible{outline:2px solid #ffe08a;outline-offset:3px}.tg-side-controls button:active{transform:translateY(1px);filter:brightness(1.2)}
