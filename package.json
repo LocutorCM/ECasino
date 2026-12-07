@@ -23,5 +23,6 @@
     "electron": "^37.2.6",
     "electron-builder": "^26.0.12",
     "vite": "^6.3.5"
-  }
+  },
+  "main": "electron/main.cjs"
 }
