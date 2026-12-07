@@ -22,7 +22,10 @@
     "@vitejs/plugin-react": "^4.7.0",
     "electron": "^37.2.6",
     "electron-builder": "^26.0.12",
-    "vite": "^6.3.5"
+    "vite": "^6.3.5",
+    "typescript": "^5.9.3"
   },
-  "main": "electron/main.cjs"
+  "main": "electron/main.cjs",
+  "description": "ECasino - Social casino with virtual coins only",
+  "author": "LocutorCM"
 }
