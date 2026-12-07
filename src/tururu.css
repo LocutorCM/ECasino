@@ -92,3 +92,6 @@
 
 /* Audio feedback controls */
 .tg-side-controls button:focus-visible{outline:2px solid #ffe08a;outline-offset:3px}.tg-side-controls button:active{transform:translateY(1px);filter:brightness(1.2)}
+
+/* Final release candidate: tactile audio controls */
+.tg-side-controls button:focus-visible{outline:2px solid #ffe08a;outline-offset:3px}.tg-side-controls button:active{transform:translateY(1px);filter:brightness(1.2)}
