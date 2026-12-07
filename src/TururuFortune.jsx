@@ -21,7 +21,7 @@ const lineRows=[
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function draw(){const total=symbols.reduce((n,s)=>n+s.weight,0);return Array.from({length:total},(_,i)=>i).length&&(()=>{let r=Math.random()*total;for(const s of symbols){r-=s.weight;if(r<0)return s}return symbols[0]})()}
 function makeGrid(){return Array.from({length:3},()=>Array.from({length:5},draw))}
-function score(grid,scale){let payout=0,won=new Set(),wins=[];for(let li=0;li<lineRows.length;li++){const line=lineRows[li],cells=line.map((row,col)=>grid[row][col]);let target=cells.find(s=>s.id!=='wild'&&s.id!=='scatter');if(!target)target=symbols.find(s=>s.id==='wild');let count=0;for(const s of cells){if(s.id==='scatter')break;if(s.id===target.id||s.id==='wild')count++;else break}if(count>=3){const multiplier=count===3?1.5:count===4?4:12;const amount=Math.floor(target.pay*multiplier*scale);payout+=amount;for(let col=0;col<count;col++)won.add(line[col]*5+col);wins.push({line:li+1,count,amount})}}return{payout,won,wins}}
+function score(grid,scale,stake){let payout=0,won=new Set(),wins=[];for(let li=0;li<lineRows.length;li++){const line=lineRows[li],cells=line.map((row,col)=>grid[row][col]);let target=cells.find(s=>s.id!=='wild'&&s.id!=='scatter');if(!target)target=symbols.find(s=>s.id==='wild');let count=0;for(const s of cells){if(s.id==='scatter')break;if(s.id===target.id||s.id==='wild')count++;else break}if(count>=3){const multiplier=count===3?1.5:count===4?4:12;const amount=Math.floor(stake*target.pay*multiplier*scale);payout+=amount;for(let col=0;col<count;col++)won.add(line[col]*5+col);wins.push({line:li+1,count,amount})}}return{payout,won,wins}}
 function Pig(){return <div className="tururu-pig" aria-label="Puerquito Tururu sonriente"><span className="pig-crown">♛</span><span className="pig-ear left"/><span className="pig-ear right"/><span className="pig-face"><i className="pig-eye left-eye"/><i className="pig-eye right-eye"/><b className="pig-snout"><i/><i/></b><span className="pig-smile"/></span><span className="pig-coin">🪙</span></div>}
 export default function TururuFortune({variant,balance,busy,onStart,onFinish}){
  const [bet,setBet]=useState(variant==='1000'?100:50),[grid,setGrid]=useState(makeGrid),[spinning,setSpinning]=useState(false),[result,setResult]=useState(null),[freeSpins,setFreeSpins]=useState(0),[cascade,setCascade]=useState(0);
@@ -36,7 +36,7 @@ export default function TururuFortune({variant,balance,busy,onStart,onFinish}){
   let final=makeGrid();
   for(let t=0;t<16;t++){setGrid(makeGrid());await delay(75+t*3)}
   setGrid(final);await delay(300);
-  let total=0,rounds=0,first=score(final,scale);
+  let total=0,rounds=0,first=score(final,scale,bet);
   total+=first.payout;
   let active=first.won;
   while(active.size&&rounds<3){
